@@ -1,0 +1,20 @@
+services:
+  quant-monitor:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: a-share-quant-monitor
+    restart: unless-stopped
+    env_file:
+      - .env
+    ports:
+      # 仅绑定本机回环端口供宿主机的 cloudflared 转发，避免公网直连绕过 Cloudflare
+      # 如需局域网/直接 IP 访问测试，可改为 "${PORT:-8000}:${PORT:-8000}"
+      - "127.0.0.1:${PORT:-8000}:${PORT:-8000}"
+    volumes:
+      - ./data:/app/data
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
